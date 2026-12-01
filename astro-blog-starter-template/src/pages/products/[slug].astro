@@ -1,0 +1,100 @@
+---
+import Page from '../../layouts/Page.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { products, formatPrice } from '../../data/products';
+import type { Product } from '../../data/products';
+import { CATEGORIES, waLink } from '../../consts';
+
+export function getStaticPaths() {
+	return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+interface Props {
+	product: Product;
+}
+const { product } = Astro.props;
+const cat = CATEGORIES.find((c) => c.id === product.category)!;
+const related = products.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 3);
+---
+
+<Page title={product.name} description={product.description} wide>
+	<p class="small muted"><a href="/">Home</a> / <a href={cat.href}>{cat.label}</a> / {product.name}</p>
+	<div class="detail">
+		<img src={product.image} alt={product.name} width="720" height="420" />
+		<div>
+			<h1>{product.name}</h1>
+			<p class="muted">{cat.label}</p>
+			<p class="price">{formatPrice(product.price)}</p>
+			<p>{product.description}</p>
+			<h3>What you get</h3>
+			<ul>
+				{product.features.map((f) => <li>{f}</li>)}
+			</ul>
+			<h3>Suits these occasions</h3>
+			<div class="chips">
+				{product.occasions.map((o) => <a class="chip" href={`${cat.href}?occasion=${encodeURIComponent(o)}`}>{o}</a>)}
+			</div>
+			<div class="actions">
+				<a class="btn btn-outline" href={`/customize?design=${product.slug}`}>Customize</a>
+				<a class="btn" href={`/checkout?design=${product.slug}`}>Buy now</a>
+				<a class="btn btn-outline" href={waLink(`Hi, I have a question about the design "${product.name}".`)} target="_blank" rel="noopener">Ask on WhatsApp</a>
+			</div>
+		</div>
+	</div>
+
+	{
+		related.length > 0 && (
+			<section class="section">
+				<h2>More like this</h2>
+				<div class="grid">
+					{related.map((p) => (
+						<ProductCard product={p} />
+					))}
+				</div>
+			</section>
+		)
+	}
+</Page>
+
+<style>
+	.detail {
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		gap: 2.5rem;
+		align-items: start;
+	}
+	.detail img {
+		width: 100%;
+		height: auto;
+		box-shadow: var(--box-shadow);
+	}
+	h1 {
+		margin-bottom: 0.1em;
+		font-size: 2.4em;
+	}
+	.price {
+		font-size: 1.4em;
+		font-weight: 700;
+		margin: 0.2em 0 0.6em;
+	}
+	h3 {
+		margin: 1em 0 0.3em;
+		font-size: 1.1em;
+	}
+	ul {
+		margin: 0;
+		padding-left: 1.2em;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6em;
+		margin-top: 1.5em;
+	}
+	@media (max-width: 860px) {
+		.detail {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+	}
+</style>

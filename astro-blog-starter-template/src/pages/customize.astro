@@ -1,0 +1,419 @@
+---
+import Page from '../layouts/Page.astro';
+import { products } from '../data/products';
+import { OCCASIONS } from '../consts';
+
+const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.price, occasions: p.occasions }));
+---
+
+<Page title="Customize your invitation" description="Add your names, date and venue and see a live preview." wide>
+	<section class="hero">
+		<h1>Customize your invitation</h1>
+		<p>Three short steps. The preview updates as you type.</p>
+	</section>
+
+	<div class="cz">
+		<div class="box">
+			<div class="dots" id="dots">
+				<span class="dot active">1</span><span class="dot">2</span><span class="dot">3</span>
+			</div>
+
+			<div class="field">
+				<label for="design">Design</label>
+				<select id="design">
+					{products.map((p) => <option value={p.slug}>{p.name}</option>)}
+				</select>
+			</div>
+
+			<section data-step="1">
+				<div class="field">
+					<label for="occasion">Occasion</label>
+					<select id="occasion">
+						{OCCASIONS.map((o) => <option>{o}</option>)}
+					</select>
+				</div>
+				<div class="row">
+					<div class="field">
+						<label for="n1">First name</label>
+						<input id="n1" type="text" placeholder="e.g. Ayesha" />
+					</div>
+					<div class="field">
+						<label for="n2">Second name (optional)</label>
+						<input id="n2" type="text" placeholder="e.g. Hamza" />
+					</div>
+				</div>
+			</section>
+
+			<section data-step="2" hidden>
+				<div class="row">
+					<div class="field">
+						<label for="date">Date</label>
+						<input id="date" type="date" />
+					</div>
+					<div class="field">
+						<label for="time">Time</label>
+						<input id="time" type="time" />
+					</div>
+				</div>
+				<div class="field">
+					<label for="venue">Venue name</label>
+					<input id="venue" type="text" />
+				</div>
+				<div class="field">
+					<label for="address">Address or city</label>
+					<input id="address" type="text" />
+				</div>
+				<div class="field">
+					<label for="map">Google Maps link (optional)</label>
+					<input id="map" type="text" />
+				</div>
+			</section>
+
+			<section data-step="3" hidden>
+				<div class="field">
+					<label for="message">Message for your guests</label>
+					<textarea id="message" rows="4" placeholder="A short line or dua you would like on the invitation"></textarea>
+				</div>
+				<div class="field">
+					<label for="lang">Language</label>
+					<select id="lang">
+						<option>English</option>
+						<option>Urdu</option>
+						<option>Roman Urdu</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="extra">Anything else we should know? (optional)</label>
+					<textarea id="extra" rows="3"></textarea>
+				</div>
+			</section>
+
+			<p class="error" id="err" hidden></p>
+			<div class="nav">
+				<button class="btn btn-outline" id="back" type="button">Back</button>
+				<button class="btn" id="next" type="button">Next</button>
+			</div>
+		</div>
+
+		<aside class="preview">
+			<div class="pv" id="pv">
+				<span class="wm">PREVIEW</span>
+				<p class="kicker">You are invited</p>
+				<p class="occ" id="pv-occ">Wedding</p>
+				<h2 id="pv-names">Your names</h2>
+				<p id="pv-when">Date and time</p>
+				<p id="pv-where">Venue</p>
+				<p class="msg" id="pv-msg"></p>
+			</div>
+			<p class="muted small">Preview only. The final invitation has no watermark and uses the layout of the design you chose.</p>
+			<button class="btn btn-outline" id="env-open" type="button">See it in an envelope</button>
+		</aside>
+	</div>
+
+	<div class="modal" id="modal" hidden>
+		<div class="modal-in">
+			<button class="close" id="env-close" aria-label="Close">×</button>
+			<div class="envelope" id="envelope">
+				<div class="flap"></div>
+				<div class="paper" id="paper"></div>
+				<div class="front"></div>
+			</div>
+			<p class="muted small center">Tap the envelope to open it.</p>
+		</div>
+	</div>
+
+	<script type="application/json" id="designs" set:html={JSON.stringify(designs)}></script>
+	<script is:inline>
+		(function () {
+			var D = JSON.parse(document.getElementById('designs').textContent);
+			var $ = function (id) {
+				return document.getElementById(id);
+			};
+			var fields = ['occasion', 'n1', 'n2', 'date', 'time', 'venue', 'address', 'map', 'message', 'lang', 'extra'];
+			var step = 1;
+			var params = new URLSearchParams(location.search);
+			var slug = params.get('design');
+			if (slug && D.some(function (d) { return d.slug === slug; })) $('design').value = slug;
+
+			// restore earlier answers if the person comes back
+			try {
+				var saved = JSON.parse(sessionStorage.getItem('mi_order') || 'null');
+				if (saved && saved.design === $('design').value) {
+					fields.forEach(function (f) {
+						if (saved.f && saved.f[f]) $(f).value = saved.f[f];
+					});
+				}
+			} catch (e) {}
+
+			function val(id) {
+				return $(id).value.trim();
+			}
+			function fmtDate(d) {
+				if (!d) return '';
+				var p = d.split('-');
+				var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+				return dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+			}
+			function fmtTime(t) {
+				if (!t) return '';
+				var p = t.split(':');
+				var h = +p[0];
+				return ((h % 12) || 12) + ':' + p[1] + (h >= 12 ? ' PM' : ' AM');
+			}
+			function render() {
+				$('pv-occ').textContent = val('occasion');
+				var names = [val('n1'), val('n2')].filter(Boolean).join(' & ');
+				$('pv-names').textContent = names || 'Your names';
+				var when = [fmtDate(val('date')), fmtTime(val('time'))].filter(Boolean).join(' · ');
+				$('pv-when').textContent = when || 'Date and time';
+				var where = [val('venue'), val('address')].filter(Boolean).join(', ');
+				$('pv-where').textContent = where || 'Venue';
+				$('pv-msg').textContent = val('message');
+			}
+			function show() {
+				[].forEach.call(document.querySelectorAll('[data-step]'), function (s) {
+					s.hidden = +s.getAttribute('data-step') !== step;
+				});
+				[].forEach.call(document.querySelectorAll('#dots .dot'), function (d, i) {
+					d.classList.toggle('active', i + 1 <= step);
+				});
+				$('back').hidden = step === 1;
+				$('next').textContent = step === 3 ? 'Continue to order' : 'Next';
+				$('err').hidden = true;
+			}
+			function save() {
+				var f = {};
+				fields.forEach(function (k) {
+					f[k] = val(k);
+				});
+				try {
+					sessionStorage.setItem('mi_order', JSON.stringify({ design: $('design').value, f: f }));
+				} catch (e) {}
+			}
+			fields.concat(['design']).forEach(function (f) {
+				$(f).addEventListener('input', render);
+				$(f).addEventListener('change', render);
+			});
+			$('back').addEventListener('click', function () {
+				step = Math.max(1, step - 1);
+				show();
+			});
+			$('next').addEventListener('click', function () {
+				if (step === 1 && !val('n1')) {
+					$('err').textContent = 'Please enter at least the first name.';
+					$('err').hidden = false;
+					return;
+				}
+				if (step < 3) {
+					step++;
+					show();
+					return;
+				}
+				save();
+				location.href = '/checkout?design=' + encodeURIComponent($('design').value);
+			});
+
+			// Envelope popup
+			$('env-open').addEventListener('click', function () {
+				$('paper').innerHTML = $('pv').innerHTML;
+				$('envelope').classList.remove('open');
+				$('modal').hidden = false;
+			});
+			$('envelope').addEventListener('click', function () {
+				$('envelope').classList.toggle('open');
+			});
+			$('env-close').addEventListener('click', function () {
+				$('modal').hidden = true;
+			});
+			$('modal').addEventListener('click', function (e) {
+				if (e.target === $('modal')) $('modal').hidden = true;
+			});
+
+			show();
+			render();
+		})();
+	</script>
+</Page>
+
+<style>
+	.cz {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+		gap: 2rem;
+		align-items: start;
+	}
+	.dots {
+		display: flex;
+		gap: 0.5em;
+		margin-bottom: 1em;
+	}
+	.dot {
+		width: 2em;
+		height: 2em;
+		border-radius: 50%;
+		background: rgb(var(--gray-light));
+		color: rgb(var(--gray-dark));
+		text-align: center;
+		font-size: 0.8em;
+		line-height: 2em;
+	}
+	.dot.active {
+		background: var(--accent);
+		color: #fff;
+	}
+	.nav {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.7em;
+		margin-top: 0.5em;
+	}
+	.error {
+		margin: 0 0 0.7em;
+		color: #b00020;
+		font-size: 0.85em;
+	}
+	.preview {
+		position: sticky;
+		top: 5em;
+	}
+	.pv {
+		position: relative;
+		overflow: hidden;
+		margin-bottom: 0.8em;
+		padding: 2em 1.2em;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 12px;
+		background: #fff;
+		box-shadow: var(--box-shadow);
+		text-align: center;
+		line-height: 1.4;
+	}
+	.pv p {
+		margin: 0.3em 0;
+	}
+	.pv h2 {
+		margin: 0.3em 0;
+		font-size: 2em;
+	}
+	.pv .kicker {
+		color: rgb(var(--gray));
+		font-size: 0.8em;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+	}
+	.pv .occ {
+		color: var(--accent);
+		font-weight: 700;
+	}
+	.pv .msg {
+		margin-top: 1em;
+		font-style: italic;
+		font-size: 0.85em;
+	}
+	.wm {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: rgba(var(--gray), 0.18);
+		font-size: 3.2em;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		transform: rotate(-25deg);
+		pointer-events: none;
+	}
+	.modal {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(var(--black), 0.6);
+	}
+	.modal-in {
+		position: relative;
+		width: min(420px, 92vw);
+		padding: 2.5em 1em 1em;
+		border-radius: 12px;
+		background: #fff;
+	}
+	.close {
+		position: absolute;
+		top: 0.3em;
+		right: 0.6em;
+		border: 0;
+		background: none;
+		font-size: 1.6em;
+		cursor: pointer;
+	}
+	.center {
+		text-align: center;
+	}
+	.envelope {
+		position: relative;
+		height: 260px;
+		margin: 3em 0.5em 1em;
+		border-radius: 6px;
+		background: #dfe4f5;
+		cursor: pointer;
+		perspective: 800px;
+	}
+	.paper {
+		position: absolute;
+		left: 6%;
+		right: 6%;
+		bottom: 8px;
+		height: 90%;
+		overflow: hidden;
+		padding: 1em 0.5em;
+		border-radius: 6px;
+		background: #fff;
+		box-sizing: border-box;
+		font-size: 0.65em;
+		text-align: center;
+		transition: transform 0.7s ease 0.25s;
+	}
+	.paper :global(.wm) {
+		display: none;
+	}
+	.paper :global(h2) {
+		font-size: 1.8em;
+	}
+	.front {
+		position: absolute;
+		inset: 0;
+		border-radius: 6px;
+		background: linear-gradient(135deg, transparent 50%, #c9d1ee 50%) left / 50% 100% no-repeat,
+			linear-gradient(225deg, transparent 50%, #c9d1ee 50%) right / 50% 100% no-repeat;
+		pointer-events: none;
+	}
+	.flap {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 3;
+		height: 50%;
+		background: #b8c2e8;
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
+		transform-origin: top;
+		transition: transform 0.5s ease;
+	}
+	.envelope.open .flap {
+		z-index: 0;
+		transform: rotateX(180deg);
+	}
+	.envelope.open .paper {
+		transform: translateY(-70%);
+	}
+	@media (max-width: 860px) {
+		.cz {
+			grid-template-columns: 1fr;
+		}
+		.preview {
+			position: static;
+		}
+	}
+</style>

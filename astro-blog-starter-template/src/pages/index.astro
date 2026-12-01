@@ -1,0 +1,140 @@
+---
+import Page from '../layouts/Page.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { products } from '../data/products';
+import { SITE_TITLE, SITE_DESCRIPTION, CATEGORIES, OCCASIONS, waLink } from '../consts';
+
+const sections = CATEGORIES.map((c) => ({
+	...c,
+	items: products.filter((p) => p.category === c.id).slice(0, 3),
+}));
+const steps = [
+	{ t: 'Pick a design', d: 'Browse by occasion and open the ones you like.' },
+	{ t: 'Add your details', d: 'Fill in names, dates and venues and watch the preview update.' },
+	{ t: 'Place the order', d: 'Send your order to us on WhatsApp in one tap.' },
+	{ t: 'Share your link', d: 'We deliver your invitation, ready to send to every guest.' },
+];
+const perks = [
+	{ t: 'Made for your event', d: 'Every invitation uses your names, your venues and your schedule.' },
+	{ t: 'Easy for guests', d: 'Guests open one link on any phone, with no app to install.' },
+	{ t: 'Help on WhatsApp', d: 'Talk to a real person at any step, before and after ordering.' },
+];
+---
+
+<Page title={SITE_TITLE} description={SITE_DESCRIPTION} wide>
+	<section class="hero">
+		<h1>Invitations your guests will open twice</h1>
+		<p>
+			Choose a design, add your details and get a ready-to-share invitation for weddings, Nikkah,
+			Mehndi, birthdays and every celebration in between.
+		</p>
+		<div class="cta">
+			<a class="btn" href="/catalogue">Browse the catalogue</a>
+			<a class="btn btn-outline" href={waLink()} target="_blank" rel="noopener">Chat on WhatsApp</a>
+		</div>
+		<div class="chips center">
+			{OCCASIONS.slice(0, 8).map((o) => <a class="chip" href={`/catalogue?occasion=${encodeURIComponent(o)}`}>{o}</a>)}
+		</div>
+	</section>
+
+	{
+		sections.map((s) => (
+			<section class="section">
+				<div class="section-head">
+					<h2>{s.label}</h2>
+					<a href={s.href}>View all →</a>
+				</div>
+				<p class="muted">{s.blurb}</p>
+				<div class="grid">
+					{s.items.map((p) => (
+						<ProductCard product={p} />
+					))}
+				</div>
+			</section>
+		))
+	}
+
+	<section class="section">
+		<h2>How it works</h2>
+		<div class="grid four">
+			{
+				steps.map((s, i) => (
+					<div class="box">
+						<span class="num">{i + 1}</span>
+						<h3>{s.t}</h3>
+						<p class="muted small">{s.d}</p>
+					</div>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="section">
+		<h2>Why choose us</h2>
+		<div class="grid four">
+			{
+				perks.map((p) => (
+					<div class="box">
+						<h3>{p.t}</h3>
+						<p class="muted small">{p.d}</p>
+					</div>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="section">
+		<h2>What customers say</h2>
+		<div class="box">
+			<p class="muted">
+				Reviews will appear here once your first customers share their feedback. Until then, you can
+				<a href={waLink('Hi, I would like to share a review.')} target="_blank" rel="noopener">send us your review on WhatsApp</a>.
+			</p>
+		</div>
+	</section>
+
+	<section class="section hero">
+		<h2>Ready to start?</h2>
+		<p>Tell us about your event and we will help you pick the right invitation.</p>
+		<a class="btn" href="/contact">Contact us</a>
+	</section>
+</Page>
+
+<style>
+	h1 {
+		font-size: 2.6em;
+	}
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.7em;
+		margin-top: 1em;
+	}
+	.center {
+		justify-content: center;
+	}
+	.four {
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	}
+	.num {
+		display: inline-block;
+		width: 1.8em;
+		height: 1.8em;
+		border-radius: 50%;
+		background: var(--accent);
+		color: #fff;
+		text-align: center;
+		font-size: 0.8em;
+		line-height: 1.8em;
+	}
+	h3 {
+		margin: 0.4em 0 0.2em;
+		font-size: 1.1em;
+	}
+	@media (max-width: 720px) {
+		h1 {
+			font-size: 1.9em;
+		}
+	}
+</style>

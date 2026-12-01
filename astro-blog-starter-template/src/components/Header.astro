@@ -1,0 +1,209 @@
+---
+import HeaderLink from './HeaderLink.astro';
+import { SITE_TITLE, TICKER_ITEMS, CATEGORIES, WHATSAPP_NUMBER } from '../consts';
+const ticker = [...TICKER_ITEMS, ...TICKER_ITEMS];
+---
+
+<script is:inline define:vars={{ wa: WHATSAPP_NUMBER, brand: SITE_TITLE }}>
+	window.SITE = {
+		wa: wa,
+		brand: brand,
+		send: function (text) {
+			window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(text), '_blank');
+		},
+		money: function (n) {
+			return 'Rs. ' + Number(n).toLocaleString('en-US');
+		},
+	};
+</script>
+
+<div class="ticker" aria-hidden="true">
+	<div class="ticker-track">
+		{ticker.map((t) => <span>{t}</span>)}
+	</div>
+</div>
+<header>
+	<nav>
+		<h2><a href="/">{SITE_TITLE}</a></h2>
+		<button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+		<div class="links" id="nav-links">
+			<HeaderLink href="/">Home</HeaderLink>
+			<div class="dropdown">
+				<button class="dd-btn" aria-expanded="false" aria-haspopup="true">Catalogue ▾</button>
+				<div class="dd-menu">
+					{CATEGORIES.map((c) => <a href={c.href}>{c.label}</a>)}
+				</div>
+			</div>
+			<HeaderLink href="/about">About</HeaderLink>
+			<HeaderLink href="/faqs">FAQs</HeaderLink>
+			<HeaderLink href="/contact">Contact</HeaderLink>
+			<HeaderLink href="/affiliate">Affiliate</HeaderLink>
+			<HeaderLink href="/blog">Blog</HeaderLink>
+		</div>
+	</nav>
+</header>
+
+<script is:inline>
+	(function () {
+		var btn = document.getElementById('menu-btn');
+		var links = document.getElementById('nav-links');
+		btn.addEventListener('click', function () {
+			var open = links.classList.toggle('open');
+			btn.setAttribute('aria-expanded', String(open));
+		});
+		var dd = document.querySelector('.dropdown');
+		var ddb = dd.querySelector('.dd-btn');
+		ddb.addEventListener('click', function (e) {
+			e.stopPropagation();
+			var open = dd.classList.toggle('open');
+			ddb.setAttribute('aria-expanded', String(open));
+		});
+		document.addEventListener('click', function () {
+			dd.classList.remove('open');
+		});
+		// Affiliate link support: ?ref=CODE is remembered and used on the checkout page.
+		var ref = new URLSearchParams(location.search).get('ref');
+		if (ref) {
+			try {
+				localStorage.setItem('mi_ref', ref.toUpperCase());
+			} catch (e) {}
+		}
+	})();
+</script>
+
+<style>
+	.ticker {
+		overflow: hidden;
+		background: rgb(var(--gray-dark));
+		color: #fff;
+		font-size: 0.7em;
+		white-space: nowrap;
+	}
+	.ticker-track {
+		display: inline-flex;
+		padding: 0.4em 0;
+		animation: scroll 45s linear infinite;
+	}
+	.ticker-track span {
+		padding-right: 4em;
+	}
+	@keyframes scroll {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.ticker-track {
+			animation: none;
+		}
+	}
+	header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		margin: 0;
+		padding: 0 1em;
+		background: white;
+		box-shadow: 0 2px 8px rgba(var(--black), 5%);
+	}
+	h2 {
+		margin: 0;
+		font-size: 1em;
+	}
+	h2 a {
+		text-decoration: none;
+	}
+	nav {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.links {
+		display: flex;
+		align-items: center;
+		gap: 0.25em;
+	}
+	nav :global(a),
+	.dd-btn {
+		display: inline-block;
+		padding: 1em 0.5em;
+		border: 0;
+		border-bottom: 4px solid transparent;
+		background: none;
+		color: rgb(var(--black));
+		font: inherit;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	nav :global(a.active) {
+		border-bottom-color: var(--accent);
+		text-decoration: none;
+	}
+	.dropdown {
+		position: relative;
+	}
+	.dd-menu {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		display: none;
+		min-width: 260px;
+		padding: 0.4em 0;
+		border-radius: 8px;
+		background: #fff;
+		box-shadow: var(--box-shadow);
+	}
+	.dd-menu a {
+		display: block;
+		padding: 0.5em 1em;
+		border-bottom: 0;
+	}
+	.dd-menu a:hover {
+		background: rgb(var(--gray-light));
+	}
+	.dropdown:hover .dd-menu,
+	.dropdown.open .dd-menu {
+		display: block;
+	}
+	.menu-btn {
+		display: none;
+		padding: 0.4em 0.7em;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 8px;
+		background: #fff;
+		font-size: 1.1em;
+		cursor: pointer;
+	}
+	@media (max-width: 860px) {
+		.menu-btn {
+			display: block;
+		}
+		.links {
+			position: absolute;
+			top: 100%;
+			left: -1em;
+			right: -1em;
+			display: none;
+			flex-direction: column;
+			align-items: stretch;
+			padding: 0.5em 1em 1em;
+			background: #fff;
+			box-shadow: 0 8px 16px rgba(var(--black), 10%);
+		}
+		.links.open {
+			display: flex;
+		}
+		.dd-menu {
+			position: static;
+			min-width: 0;
+			box-shadow: none;
+		}
+		.dropdown:hover .dd-menu {
+			display: none;
+		}
+		.dropdown.open .dd-menu {
+			display: block;
+		}
+	}
+</style>

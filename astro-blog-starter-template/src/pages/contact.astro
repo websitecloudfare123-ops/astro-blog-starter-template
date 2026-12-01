@@ -1,0 +1,56 @@
+---
+import Page from '../layouts/Page.astro';
+import { waLink } from '../consts';
+---
+
+<Page title="Contact us" description="Send us a message about your invitation.">
+	<section class="hero">
+		<h1>Contact us</h1>
+		<p>Fill in the form and your message opens in WhatsApp, ready to send.</p>
+	</section>
+	<form id="contact-form" class="box">
+		<div class="row">
+			<div class="field">
+				<label for="name">Your name</label>
+				<input id="name" type="text" required autocomplete="name" />
+			</div>
+			<div class="field">
+				<label for="phone">Phone number (optional)</label>
+				<input id="phone" type="text" autocomplete="tel" />
+			</div>
+		</div>
+		<div class="field">
+			<label for="topic">What is this about?</label>
+			<select id="topic">
+				<option>Ordering an invitation</option>
+				<option>Custom design</option>
+				<option>Changes to my order</option>
+				<option>Something else</option>
+			</select>
+		</div>
+		<div class="field">
+			<label for="msg">Message</label>
+			<textarea id="msg" rows="5" required></textarea>
+		</div>
+		<button class="btn" type="submit">Send on WhatsApp</button>
+	</form>
+	<p class="muted small">
+		Prefer to chat directly? <a href={waLink()} target="_blank" rel="noopener">Open WhatsApp</a>.
+	</p>
+
+	<script is:inline>
+		document.getElementById('contact-form').addEventListener('submit', function (e) {
+			e.preventDefault();
+			var v = function (id) {
+				return document.getElementById(id).value.trim();
+			};
+			var text =
+				'Hello ' + window.SITE.brand + '!\n' +
+				'Topic: ' + v('topic') + '\n' +
+				'Name: ' + v('name') + '\n' +
+				(v('phone') ? 'Phone: ' + v('phone') + '\n' : '') +
+				'\n' + v('msg');
+			window.SITE.send(text);
+		});
+	</script>
+</Page>

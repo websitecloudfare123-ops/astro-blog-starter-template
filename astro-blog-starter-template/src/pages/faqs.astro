@@ -1,0 +1,54 @@
+---
+import Page from '../layouts/Page.astro';
+import { waLink } from '../consts';
+
+const faqs = [
+	{ q: 'How do I place an order?', a: 'Open a design, press Customize, fill in your details and continue to checkout. Your order is sent to us on WhatsApp, where we confirm everything with you.' },
+	{ q: 'How long does delivery take?', a: 'Most invitations are ready within one to two days after we receive your details. Larger or custom designs can take a little longer, and we will tell you upfront.' },
+	{ q: 'Can I change the details after ordering?', a: 'Yes. Each order includes a number of free edits, so you can fix a spelling or a time. Tell us on WhatsApp and we will update it.' },
+	{ q: 'Can you make a completely custom design?', a: 'Yes. Message us with your idea, colours and any reference pictures and we will share a quote.' },
+	{ q: 'How do my guests open the invitation?', a: 'You receive a link. Guests open it on any phone or computer, with no app to install.' },
+	{ q: 'How do I pay?', a: 'We share payment details on WhatsApp once your design and details are confirmed.' },
+	{ q: 'What is a referral code?', a: 'A referral code gives you a small discount at checkout. Enter it on the checkout page and the total updates right away.' },
+	{ q: 'Can I earn by recommending you?', a: 'Yes, through our affiliate program. Visit the Affiliate page to see how it works and to apply.' },
+];
+---
+
+<Page title="FAQs" description="Answers to common questions about ordering and delivery.">
+	<section class="hero">
+		<h1>Frequently asked questions</h1>
+		<p>Quick answers before you order.</p>
+	</section>
+	<div class="list">
+		{
+			faqs.map((f) => (
+				<details>
+					<summary>{f.q}</summary>
+					<p>{f.a}</p>
+				</details>
+			))
+		}
+	</div>
+	<p class="muted">
+		Still have a question? <a href={waLink('Hi, I have a question.')} target="_blank" rel="noopener">Ask us on WhatsApp</a>.
+	</p>
+</Page>
+
+<style>
+	details {
+		margin-bottom: 0.7em;
+		padding: 0.7em 1em;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 12px;
+		background: #fff;
+	}
+	summary {
+		font-weight: 700;
+		cursor: pointer;
+	}
+	details p {
+		margin: 0.6em 0 0.2em;
+		color: rgb(var(--gray));
+		font-size: 0.9em;
+	}
+</style>

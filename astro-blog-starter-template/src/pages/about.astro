@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE_TITLE, waLink } from '../consts';
+---
+
+<Page title="About us" description={`Learn what ${SITE_TITLE} does and how we work.`}>
+	<section class="hero">
+		<h1>About us</h1>
+		<p>We turn the details of your celebration into an invitation that is simple to share.</p>
+	</section>
+	<div class="prose">
+		<p>
+			{SITE_TITLE} designs digital invitations for weddings and family events. Instead of printing,
+			posting and chasing replies, you share one link or one card and your guests have everything they
+			need.
+		</p>
+		<h2>What we make</h2>
+		<p>
+			Website invitations with schedules and maps, animated envelope invitations, quick e-cards for
+			WhatsApp, and printable welcome boards for the entrance of your venue.
+		</p>
+		<h2>How we work</h2>
+		<p>
+			You choose a design and enter your details. We prepare your invitation, send you a preview, make
+			the changes you ask for and then hand over the final link.
+		</p>
+		<h2>Talk to us</h2>
+		<p>
+			Have something special in mind? <a href={waLink('Hi, I would like a custom design.')} target="_blank" rel="noopener">Message us on WhatsApp</a>
+			or visit the <a href="/contact">contact page</a>.
+		</p>
+	</div>
+</Page>

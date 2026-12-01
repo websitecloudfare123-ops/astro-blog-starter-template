@@ -1,0 +1,131 @@
+---
+import ProductCard from './ProductCard.astro';
+import { products } from '../data/products';
+import { OCCASIONS, waLink } from '../consts';
+import type { CategoryId } from '../consts';
+
+interface Props {
+	category: CategoryId;
+	heading: string;
+	intro: string;
+}
+const { category, heading, intro } = Astro.props;
+const list = products.filter((p) => p.category === category);
+---
+
+<section class="hero">
+	<h1>{heading}</h1>
+	<p>{intro}</p>
+</section>
+
+<div class="toolbar">
+	<input type="search" id="q" placeholder="Search by name or occasion…" aria-label="Search designs" />
+	<select id="sort" aria-label="Sort designs">
+		<option value="default">Featured</option>
+		<option value="low">Price: low to high</option>
+		<option value="high">Price: high to low</option>
+		<option value="name">Name: A to Z</option>
+	</select>
+</div>
+
+<div class="chips" id="chips">
+	<button class="chip active" data-occ="">All occasions</button>
+	{OCCASIONS.map((o) => <button class="chip" data-occ={o}>{o}</button>)}
+</div>
+
+<p class="muted small" id="count"></p>
+<div class="grid" id="grid">
+	{list.map((p) => <ProductCard product={p} />)}
+</div>
+<p id="empty" class="box" hidden>
+	No designs match your search. <a href={waLink('Hi, I could not find the design I wanted.')} target="_blank" rel="noopener">Ask us on WhatsApp</a> and we will help you find one.
+</p>
+
+<script is:inline>
+	(function () {
+		var grid = document.getElementById('grid');
+		var cards = [].slice.call(grid.children);
+		cards.forEach(function (c, i) {
+			c.dataset.order = i;
+		});
+		var q = document.getElementById('q');
+		var sort = document.getElementById('sort');
+		var chips = [].slice.call(document.querySelectorAll('#chips .chip'));
+		var count = document.getElementById('count');
+		var empty = document.getElementById('empty');
+		var params = new URLSearchParams(location.search);
+		var occ = params.get('occasion') || '';
+		q.value = params.get('q') || '';
+
+		function apply() {
+			var term = q.value.trim().toLowerCase();
+			var shown = 0;
+			cards.forEach(function (c) {
+				var okO = !occ || c.dataset.occasions.split('|').indexOf(occ) > -1;
+				var okQ = !term || c.dataset.name.indexOf(term) > -1 || c.dataset.occasions.toLowerCase().indexOf(term) > -1;
+				c.hidden = !(okO && okQ);
+				if (okO && okQ) shown++;
+			});
+			var s = sort.value;
+			cards
+				.slice()
+				.sort(function (a, b) {
+					if (s === 'low') return a.dataset.price - b.dataset.price;
+					if (s === 'high') return b.dataset.price - a.dataset.price;
+					if (s === 'name') return a.dataset.name < b.dataset.name ? -1 : 1;
+					return a.dataset.order - b.dataset.order;
+				})
+				.forEach(function (c) {
+					grid.appendChild(c);
+				});
+			chips.forEach(function (ch) {
+				ch.classList.toggle('active', ch.dataset.occ === occ);
+			});
+			count.textContent = shown + (shown === 1 ? ' design' : ' designs');
+			empty.hidden = shown > 0;
+			var p = new URLSearchParams();
+			if (occ) p.set('occasion', occ);
+			if (q.value.trim()) p.set('q', q.value.trim());
+			var qs = p.toString();
+			history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+		}
+
+		chips.forEach(function (ch) {
+			ch.addEventListener('click', function () {
+				occ = ch.dataset.occ;
+				apply();
+			});
+		});
+		q.addEventListener('input', apply);
+		sort.addEventListener('change', apply);
+		apply();
+	})();
+</script>
+
+<style>
+	.toolbar {
+		display: flex;
+		gap: 0.75em;
+		margin-top: 1em;
+	}
+	.toolbar input {
+		flex: 1;
+		padding: 0.5em 0.8em;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 8px;
+		font-family: inherit;
+	}
+	.toolbar select {
+		padding: 0.5em 0.8em;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 8px;
+		background: #fff;
+		font-family: inherit;
+		font-size: 16px;
+	}
+	@media (max-width: 720px) {
+		.toolbar {
+			flex-direction: column;
+		}
+	}
+</style>

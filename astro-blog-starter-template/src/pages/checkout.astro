@@ -1,0 +1,209 @@
+---
+import Page from '../layouts/Page.astro';
+import { products } from '../data/products';
+import { REFERRAL_CODES } from '../consts';
+
+const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.price, category: p.category }));
+---
+
+<Page title="Checkout" description="Review your order and send it to us on WhatsApp." wide>
+	<section class="hero">
+		<h1>Checkout</h1>
+		<p>Review your order and send it to us on WhatsApp. We will confirm the details and share payment steps there.</p>
+	</section>
+
+	<div class="co">
+		<form class="box" id="co-form">
+			<div class="field">
+				<label for="design">Design</label>
+				<select id="design">
+					{products.map((p) => <option value={p.slug}>{p.name}</option>)}
+				</select>
+			</div>
+			<div class="row">
+				<div class="field">
+					<label for="name">Your name</label>
+					<input id="name" type="text" required autocomplete="name" />
+				</div>
+				<div class="field">
+					<label for="phone">WhatsApp number</label>
+					<input id="phone" type="text" required autocomplete="tel" />
+				</div>
+			</div>
+			<div class="field">
+				<label for="ref">Referral code (optional)</label>
+				<div class="inline">
+					<input id="ref" type="text" placeholder="Enter code" />
+					<button class="btn btn-outline" id="apply" type="button">Apply</button>
+				</div>
+				<p class="small" id="ref-msg" hidden></p>
+			</div>
+			<div class="field">
+				<label for="notes">Notes (optional)</label>
+				<textarea id="notes" rows="3"></textarea>
+			</div>
+			<p class="small muted" id="missing" hidden>
+				You have not added invitation details yet. <a id="cz-link" href="/customize">Add them first</a>, or send your order now and share the details on WhatsApp.
+			</p>
+			<button class="btn" type="submit">Send order on WhatsApp</button>
+		</form>
+
+		<aside class="box">
+			<h2>Order summary</h2>
+			<p><strong id="s-name"></strong><br /><span class="muted small" id="s-details"></span></p>
+			<div class="line"><span>Price</span><span id="s-price"></span></div>
+			<div class="line" id="s-disc-row" hidden><span>Referral discount</span><span id="s-disc"></span></div>
+			<div class="line total"><span>Total</span><span id="s-total"></span></div>
+			<p class="muted small">Final price is confirmed on WhatsApp.</p>
+		</aside>
+	</div>
+
+	<script type="application/json" id="designs" set:html={JSON.stringify(designs)}></script>
+	<script type="application/json" id="codes" set:html={JSON.stringify(REFERRAL_CODES)}></script>
+	<script is:inline>
+		(function () {
+			var D = JSON.parse(document.getElementById('designs').textContent);
+			var CODES = JSON.parse(document.getElementById('codes').textContent);
+			var $ = function (id) {
+				return document.getElementById(id);
+			};
+			var pct = 0;
+			var code = '';
+			var params = new URLSearchParams(location.search);
+			var slug = params.get('design');
+			if (slug && D.some(function (d) { return d.slug === slug; })) $('design').value = slug;
+
+			var order = null;
+			try {
+				order = JSON.parse(sessionStorage.getItem('mi_order') || 'null');
+			} catch (e) {}
+			var stored = '';
+			try {
+				stored = localStorage.getItem('mi_ref') || '';
+			} catch (e) {}
+			if (stored) {
+				$('ref').value = stored;
+			}
+
+			function current() {
+				return D.filter(function (d) {
+					return d.slug === $('design').value;
+				})[0];
+			}
+			function details() {
+				if (!order || order.design !== $('design').value || !order.f) return null;
+				var f = order.f;
+				var lines = [];
+				if (f.occasion) lines.push('Occasion: ' + f.occasion);
+				var names = [f.n1, f.n2].filter(Boolean).join(' & ');
+				if (names) lines.push('Names: ' + names);
+				if (f.date) lines.push('Date: ' + f.date + (f.time ? ' at ' + f.time : ''));
+				if (f.venue) lines.push('Venue: ' + f.venue + (f.address ? ', ' + f.address : ''));
+				if (f.map) lines.push('Map: ' + f.map);
+				if (f.message) lines.push('Message: ' + f.message);
+				if (f.lang) lines.push('Language: ' + f.lang);
+				if (f.extra) lines.push('Extra: ' + f.extra);
+				return lines;
+			}
+			function render() {
+				var d = current();
+				var det = details();
+				$('s-name').textContent = d.name;
+				$('s-details').textContent = det ? det.slice(0, 3).join(' · ') : 'No invitation details added yet';
+				$('s-price').textContent = window.SITE.money(d.price);
+				var off = Math.round((d.price * pct) / 100);
+				$('s-disc-row').hidden = !off;
+				$('s-disc').textContent = '- ' + window.SITE.money(off);
+				$('s-total').textContent = window.SITE.money(d.price - off);
+				$('missing').hidden = !!det;
+				$('cz-link').href = '/customize?design=' + d.slug;
+			}
+			function applyCode(silent) {
+				var c = $('ref').value.trim().toUpperCase();
+				var msg = $('ref-msg');
+				if (!c) {
+					pct = 0;
+					code = '';
+					msg.hidden = true;
+				} else if (CODES[c]) {
+					pct = CODES[c];
+					code = c;
+					msg.hidden = false;
+					msg.style.color = '#0a7d33';
+					msg.textContent = 'Code applied: ' + pct + '% off.';
+				} else {
+					pct = 0;
+					code = '';
+					msg.hidden = silent;
+					msg.style.color = '#b00020';
+					msg.textContent = 'This code is not valid.';
+				}
+				render();
+			}
+
+			$('design').addEventListener('change', render);
+			$('apply').addEventListener('click', function () {
+				applyCode(false);
+			});
+			$('ref').addEventListener('keydown', function (e) {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					applyCode(false);
+				}
+			});
+			$('co-form').addEventListener('submit', function (e) {
+				e.preventDefault();
+				applyCode(true);
+				var d = current();
+				var det = details();
+				var off = Math.round((d.price * pct) / 100);
+				var text =
+					'Hello ' + window.SITE.brand + '! I would like to order.\n\n' +
+					'Design: ' + d.name + '\n' +
+					'Price: ' + window.SITE.money(d.price) + '\n' +
+					(code ? 'Referral code: ' + code + ' (-' + window.SITE.money(off) + ')\n' : '') +
+					'Total: ' + window.SITE.money(d.price - off) + '\n\n' +
+					(det && det.length ? 'Invitation details:\n' + det.join('\n') + '\n\n' : 'Invitation details: I will share them here.\n\n') +
+					'My name: ' + $('name').value.trim() + '\n' +
+					'My number: ' + $('phone').value.trim() +
+					($('notes').value.trim() ? '\nNotes: ' + $('notes').value.trim() : '');
+				window.SITE.send(text);
+			});
+
+			applyCode(true);
+		})();
+	</script>
+</Page>
+
+<style>
+	.co {
+		display: grid;
+		grid-template-columns: 1.3fr 1fr;
+		gap: 2rem;
+		align-items: start;
+	}
+	.inline {
+		display: flex;
+		gap: 0.6em;
+	}
+	.line {
+		display: flex;
+		justify-content: space-between;
+		padding: 0.4em 0;
+		border-bottom: 1px solid rgb(var(--gray-light));
+		font-size: 0.9em;
+	}
+	.total {
+		font-weight: 700;
+		border-bottom: 0;
+	}
+	aside h2 {
+		margin-bottom: 0.4em;
+		font-size: 1.3em;
+	}
+	@media (max-width: 860px) {
+		.co {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,110 @@
+---
+import Page from '../layouts/Page.astro';
+import { AFFILIATE_RATE } from '../consts';
+
+const steps = [
+	{ t: 'Apply', d: 'Send us your details using the form below.' },
+	{ t: 'Get your code', d: 'We reply with your personal referral code and link.' },
+	{ t: 'Share it', d: 'Post your link or give your code to people planning an event.' },
+	{ t: 'Earn', d: `You earn ${AFFILIATE_RATE}% of every confirmed order made with your code.` },
+];
+const rules = [
+	'Commission is counted once the order is delivered and paid for.',
+	'Payouts are made once a month to the account you give us.',
+	'Please do not place orders for yourself using your own code.',
+	'We may pause a code if it is shared in a misleading way.',
+];
+---
+
+<Page title="Affiliate program" description="Earn a commission by recommending our invitations.">
+	<section class="hero">
+		<h1>Affiliate program</h1>
+		<p>Know someone planning an event? Recommend us and earn {AFFILIATE_RATE}% on every confirmed order.</p>
+	</section>
+
+	<h2>How it works</h2>
+	<div class="steps">
+		{
+			steps.map((s, i) => (
+				<div class="box">
+					<strong>{i + 1}. {s.t}</strong>
+					<p class="muted small">{s.d}</p>
+				</div>
+			))
+		}
+	</div>
+
+	<h2>Good to know</h2>
+	<ul>
+		{rules.map((r) => <li>{r}</li>)}
+	</ul>
+
+	<h2>Apply now</h2>
+	<form id="aff-form" class="box">
+		<div class="row">
+			<div class="field">
+				<label for="name">Your name</label>
+				<input id="name" type="text" required />
+			</div>
+			<div class="field">
+				<label for="phone">WhatsApp number</label>
+				<input id="phone" type="text" required />
+			</div>
+		</div>
+		<div class="row">
+			<div class="field">
+				<label for="where">Where will you share your link?</label>
+				<select id="where">
+					<option>Instagram</option>
+					<option>Facebook</option>
+					<option>TikTok</option>
+					<option>WhatsApp groups</option>
+					<option>Friends and family</option>
+					<option>Other</option>
+				</select>
+			</div>
+			<div class="field">
+				<label for="profile">Profile link (optional)</label>
+				<input id="profile" type="text" />
+			</div>
+		</div>
+		<div class="field">
+			<label for="pay">Preferred payout method</label>
+			<input id="pay" type="text" placeholder="e.g. bank transfer or mobile wallet" />
+		</div>
+		<button class="btn" type="submit">Send application on WhatsApp</button>
+	</form>
+
+	<script is:inline>
+		document.getElementById('aff-form').addEventListener('submit', function (e) {
+			e.preventDefault();
+			var v = function (id) {
+				return document.getElementById(id).value.trim();
+			};
+			window.SITE.send(
+				'Affiliate application for ' + window.SITE.brand + '\n' +
+				'Name: ' + v('name') + '\n' +
+				'WhatsApp: ' + v('phone') + '\n' +
+				'Will share on: ' + v('where') + '\n' +
+				(v('profile') ? 'Profile: ' + v('profile') + '\n' : '') +
+				(v('pay') ? 'Payout method: ' + v('pay') + '\n' : '')
+			);
+		});
+	</script>
+</Page>
+
+<style>
+	.steps {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 1em;
+		margin-bottom: 1em;
+	}
+	h2 {
+		margin-top: 1.5em;
+		font-size: 1.6em;
+	}
+	ul {
+		padding-left: 1.2em;
+	}
+</style>

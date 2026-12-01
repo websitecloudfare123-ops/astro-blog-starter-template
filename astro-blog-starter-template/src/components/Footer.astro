@@ -1,0 +1,89 @@
+---
+import { SITE_TITLE, CATEGORIES, SOCIAL_LINKS, waLink } from '../consts';
+const today = new Date();
+---
+
+<footer>
+	<div class="cols">
+		<div>
+			<h3>{SITE_TITLE}</h3>
+			<p>Invitations that are easy to share and simple to order, from a first idea to a finished link.</p>
+		</div>
+		<div>
+			<h3>Catalogue</h3>
+			{CATEGORIES.map((c) => <a href={c.href}>{c.label}</a>)}
+		</div>
+		<div>
+			<h3>Company</h3>
+			<a href="/about">About</a>
+			<a href="/faqs">FAQs</a>
+			<a href="/contact">Contact</a>
+			<a href="/affiliate">Affiliate program</a>
+			<a href="/blog">Blog</a>
+		</div>
+		<div>
+			<h3>Follow</h3>
+			{SOCIAL_LINKS.map((s) => <a href={s.href} target="_blank" rel="noopener">{s.label}</a>)}
+		</div>
+	</div>
+	<p class="copy">&copy; {today.getFullYear()} {SITE_TITLE}. All rights reserved.</p>
+</footer>
+
+<a class="wa-float" href={waLink()} target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+	<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"></path></svg>
+</a>
+
+<style>
+	footer {
+		padding: 3em 1em 6em 1em;
+		background: linear-gradient(var(--gray-gradient)) no-repeat;
+		color: rgb(var(--gray));
+	}
+	.cols {
+		display: grid;
+		grid-template-columns: 1.4fr 1fr 1fr 1fr;
+		gap: 2em;
+		max-width: 1100px;
+		margin: 0 auto;
+		font-size: 0.8em;
+	}
+	h3 {
+		margin: 0 0 0.5em;
+		font-size: 1.1em;
+		color: rgb(var(--gray-dark));
+	}
+	.cols a {
+		display: block;
+		padding: 0.15em 0;
+		color: rgb(var(--gray));
+		text-decoration: none;
+	}
+	.cols a:hover {
+		color: rgb(var(--gray-dark));
+	}
+	.copy {
+		margin: 2em 0 0;
+		text-align: center;
+		font-size: 0.8em;
+	}
+	.wa-float {
+		position: fixed;
+		right: 1.2em;
+		bottom: 1.2em;
+		z-index: 60;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 54px;
+		height: 54px;
+		border-radius: 50%;
+		background: #25d366;
+		color: #fff;
+		box-shadow: var(--box-shadow);
+	}
+	@media (max-width: 720px) {
+		.cols {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+</style>
