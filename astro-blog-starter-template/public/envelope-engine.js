@@ -322,9 +322,9 @@
 		var pad = Math.min(colH * 0.04, 28);
 		var rowH = Math.min(colH * L.rowHeight, (colW * 0.74) * 16 / 9);
 		var rw = rowH * 9 / 16;
-		rowSc = rw / cw; rowStep = rw + L.rowGap; rowX0 = (colW - rw) / 2 - envL;
+		rowSc = rw / cw; rowStep = rw + L.rowGap; rowX0 = (colW - rw) / 2;
 		var rowTopStage = Math.max(pad, colH * 0.44 - rowH / 2);
-		rowY = rowTopStage - envT + 6 * s;
+		rowY = rowTopStage;
 		els.ctl.style.top = (rowTopStage + rowH + 14) + 'px';
 		els.arrL.style.top = els.arrR.style.top = (rowTopStage + rowH / 2 - 19) + 'px';
 		els.rowW = rw; els.rowH = rowH; els.rowTopStage = rowTopStage;
@@ -360,7 +360,7 @@
 		els.flapbox._s.rx = 0; paint(els.flapbox);
 
 		var t = new Tl(), F = A.lift + A.cross;
-		t.to(els.lift, { y: -6 * s }, 0, A.lift, ease.outC);
+		t.to(els.lift, { y: -6 * s, sc: A.liftScale || 1 }, 0, A.lift, ease.outC);
 		t.to(els.closed, { op: 0 }, A.lift, A.cross, ease.lin);
 		t.to(els.layers, { op: 1 }, A.lift, A.cross, ease.lin);
 		t.to(els.flapbox, { rx: -180 }, F, A.flap, ease.inOutC);
@@ -371,12 +371,13 @@
 		t.call(F, function () { fxRipple(); }, null);
 		var start0 = F + A.cardsAfter, st = Math.min(A.cardStagger, A.cardStaggerTotal / Math.max(1, n - 1));
 		t.call(start0, function () { fxSparkle(); }, null);
-		var ps = L.pileScale, minTop = 18 - envT + 6 * s;
+		var ps = L.pileScale, minTop = 24 - envT + 6 * s;
 		var vis = Math.min(n, vmax);
 		ps = Math.min(ps, (He * L.pileBottom - minTop - (vis - 1) * L.pileStep * ch) / (ch * (1)));
 		ps = clamp(ps, 0.3, L.pileScale);
 		cards.forEach(function (c) {
 			var e = c.el, i = c.i, vi = Math.min(i, vmax - 1), t0 = start0 + i * st;
+			t.to(e, { y: restBase - (A.stackLift || 0) * We }, F + A.flap * (A.stackLiftAt || 0.7), 0.45, ease.inOutQ);
 			var upY = 40 * s - ch - vi * 0.006 * We;
 			t.to(e, { y: upY }, t0, A.cardUp, ease.outC);
 			t.call(t0 + A.cardUp * 0.8, function () { els.above.appendChild(e); }, function () { els.inner.appendChild(e); });
@@ -394,9 +395,15 @@
 		});
 		rowTl = t;
 	}
+	// Stage position (px inside the column) of card i in the row, and its on-screen width.
+	function slotStage(i, pos) {
+		var dx = i * rowStep - pos, k = Math.min(1, Math.abs(dx) / rowStep), f = 1 - 0.07 * k;
+		return { X: rowX0 + dx + (cw * rowSc * (1 - f)) / 2, Y: rowY + k * 8, W: cw * rowSc * f, sc: rowSc * f };
+	}
+	// The same spot in the envelope's own coordinates (the envelope wrapper is lifted and scaled).
 	function slot(i, pos) {
-		var dx = i * rowStep - pos, k = Math.min(1, Math.abs(dx) / rowStep);
-		return { x: rowX0 + dx, y: rowY + k * 8, sc: rowSc * (1 - 0.07 * k) };
+		var g = slotStage(i, pos), K = A.liftScale || 1, ox = We / 2, oy = He / 2, TY = -6 * s;
+		return { x: ox + (g.X - envL - ox) / K, y: oy + (g.Y - envT - oy - TY) / K, sc: g.sc / K };
 	}
 	function layRow() {
 		cards.forEach(function (c) { var sl = slot(c.i, rowPos), st = St(c.el); st.x = sl.x; st.y = sl.y; st.sc = sl.sc; st.op = 1; paint(c.el); });
@@ -492,8 +499,8 @@
 	function tapAt(clientX) {
 		var r = col.getBoundingClientRect(), x = clientX - r.left;
 		for (var i = 0; i < cards.length; i++) {
-			var sl = slot(i, rowPos), left = sl.x + envL, w = cw * sl.sc;
-			if (x >= left && x <= left + w) { openViewer(i); return; }
+			var g = slotStage(i, rowPos);
+			if (x >= g.X && x <= g.X + g.W) { openViewer(i); return; }
 		}
 	}
 

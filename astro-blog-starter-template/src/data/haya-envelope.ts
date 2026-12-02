@@ -70,10 +70,13 @@ export const hayaEnvelope = {
 	// All times in seconds
 	anim: {
 		lift: 0.5,
+		liftScale: 1.03, // the envelope grows a little while it lifts
+		stackLift: 0.03, // the cards rise slightly inside the envelope (x envelope width)
+		stackLiftAt: 0.7, // ...when the flap is this far through its turn
 		cross: 0.35,
 		flap: 1.9,
 		perspective: 1.3,
-		cardsAfter: 1.2,
+		cardsAfter: 2.0, // cards start this long after the flap starts turning (flap 1.9s + 0.1s)
 		cardUp: 1.5,
 		cardSettle: 1.0,
 		cardStagger: 0.1,
