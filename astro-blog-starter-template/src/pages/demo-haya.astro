@@ -1,0 +1,13 @@
+---
+import InviteShell from '../components/InviteShell.astro';
+import { hayaEnvelope, hayaDemoInvitation } from '../data/haya-envelope';
+import { haya } from '../data/templates/haya';
+import { copy } from '../data/copy';
+import { brand } from '../data/brand';
+
+export const prerender = true;
+
+const config = { cfg: hayaEnvelope, tpl: haya, invitation: hayaDemoInvitation, copy, brand };
+---
+
+<InviteShell title={copy.pageTitle} config={config} />
