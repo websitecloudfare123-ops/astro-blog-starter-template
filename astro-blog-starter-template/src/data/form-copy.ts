@@ -1,0 +1,73 @@
+// Every sentence of the envelope order form lives here. Edit freely; keep the length similar.
+export const formCopy = {
+	pageTitle: "Order your envelope invitation",
+	intro: "Answer a few short steps. Nothing is charged here: you check everything first and send your order on WhatsApp.",
+	cont: "Continue",
+	contStep: "Continue to step {n}",
+	steps: {
+		couple: { t: "The couple", s: "Names of the groom, the bride and their parents" },
+		events: { t: "Your events", s: "Pick the celebrations and add dates, times and venues" },
+		groups: { t: "Guest groups", s: "Give different guests different sets of cards" },
+		hosts: { t: "Reception hosts card", s: "A card with people your guests can call" },
+		link: { t: "Link style", s: "Choose how your guests receive the invitation" },
+		who: { t: "Who sets it up", s: "Do it yourself or let our team do it" },
+		review: { t: "Check and preview", s: "See your cards before you send the order" },
+	},
+	couple: {
+		groom: "Groom's name", groomParents: "Groom's parents", bride: "Bride's name", brideParents: "Bride's parents",
+		skip: "Leave the bride's name off the cards", skipHint: "The cards will read “D/O Mr & Mrs” followed by her parents' names.",
+		errGroom: "Please enter the groom's name.", errBride: "Please enter the bride's name.", errBrideParents: "Please enter the bride's parents' names.",
+		groomPh: "e.g. Ahtesham Mughal", groomParPh: "e.g. Muhammad Sahil Mughal", bridePh: "e.g. Maria Rehman", brideParPh: "e.g. Muhammad Rehman Asghar",
+	},
+	events: {
+		more: "More events ({n})", fewer: "Show fewer", add: "Add your own", addPh: "Event name, e.g. Rukhsati", addBtn: "Add", addHint: "The name appears on the card exactly as you write it.",
+		date: "Date", time: "Time", venue: "Venue", sameVenue: "Same venue as the event above", remove: "Remove this event", day: "Day", month: "Month", year: "Year", hour: "Hour", min: "Min",
+		errNone: "Please choose at least one event.", errDate: "Please check the date.", errTime: "Please choose a time.", venuePh: "Hall or place name, city",
+	},
+	groups: {
+		intro: "Tick the sets of cards you want a separate link for. Everyone also gets one main link that shows every card.",
+		search: "Search events…", how: "How groups work", none: "No groups chosen. Everyone will use the main link.",
+		only: "{a} only", needTwo: "Add at least two events to create groups.",
+		howTitle: "Different cards for different guests?",
+		howSteps: ["Pick the events a group should see", "A separate link is made for that group", "Send that link to those guests on WhatsApp"],
+		howNote: "Make as many groups as you like. Each link shows only the cards you chose for it.",
+		size1: "One event", sizeN: "{n} events",
+	},
+	hosts: {
+		q: "Do you want a reception hosts card?", yes: "Yes, add it", no: "No, skip it",
+		hint: "It lists the people your guests can call about the reception. You can add up to 6.",
+		name: "Name", phone: "Phone number", add: "Add another host", remove: "Remove", err: "Please add at least one host with a name.",
+	},
+	link: {
+		a: { t: "Invitation links", b: ["One link that shows all your chosen cards", "Separate links for different guest groups"], b1: ["One link that shows your card"] },
+		b: { t: "Invitation links with greeting cards", b: ["Everything in the first option", "A greeting card for each guest you list, with no limit on guests", "Each guest sees their own name first, then their cards and seats"] },
+		how: "See how it works", err: "Please choose one option.",
+		howTitle: "What the greeting cards give you",
+		howItems: [
+			["Personal invitations", "Every guest opens a card with their own name on it."],
+			["Seats for each guest", "Choose whether one person, two, or the whole family is invited."],
+			["A ready message", "A WhatsApp message with each guest's own link is prepared for you."],
+			["Easy sending", "Copy a guest's link and send it in one tap."],
+		],
+		demo: "See the demo", gotit: "Got it",
+	},
+	who: {
+		self: { t: "I will do it myself", p: "FREE", b: ["You get your own panel to add guests", "You can change details later", "A short video guide for each step"] },
+		team: { t: "Let your team do it", b: ["Send your payment proof and details on WhatsApp", "We set everything up for you", "You can still ask for changes later"] },
+	},
+	review: {
+		priceTitle: "Your price", envLine: "Envelope experience", cardsLine: "Event cards ({n})", hostsLine: "Reception hosts card", greetLine: "Greeting cards", teamLine: "Setup by our team",
+		total: "Total", discount: "Discount ({p}% off event cards)", payable: "Payable",
+		preview: "See it in the envelope", closePreview: "Close preview", greetGallery: "Greeting card", eventGallery: "Event cards", swipe: "Swipe to see all cards.",
+		note: "This is a preview. Your final cards will not carry the watermark.",
+		go: "Looks good, send my order",
+		doneTitle: "Your order is ready to send", doneText: "Press the button to open WhatsApp with all your details filled in. We will confirm everything and share the payment steps there.",
+		wa: "Send order on WhatsApp", copy: "Copy order details", copied: "Copied",
+		backEdit: "Change something",
+	},
+	wa: {
+		hello: "Hello {brand}! I would like to order the {design} envelope invitation.",
+		couple: "Couple", events: "Events", groups: "Guest groups", hosts: "Reception hosts", link: "Link style", setup: "Setup", total: "Total", disc: "Discount", pay: "To pay",
+		self: "I will set it up myself", team: "Please set it up for me", skip: "(bride's name left off the cards)",
+	},
+};

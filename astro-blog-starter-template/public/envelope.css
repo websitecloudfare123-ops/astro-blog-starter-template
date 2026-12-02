@@ -90,3 +90,7 @@ body { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
 .ev-footin .brand .b1 { color: var(--ev-brand-1); } .ev-footin .brand .b2 { color: var(--ev-brand-2); }
 
 .ev-err { padding: 3rem 1.5rem; text-align: center; font-size: 1.1rem; }
+
+/* ---------- cards-only gallery (order form) ---------- */
+.ev-gal { display: flex; gap: 12px; height: 100vh; padding: 8px 12px; box-sizing: border-box; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.ev-galcard { height: 100%; width: auto; flex: 0 0 auto; scroll-snap-align: center; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }

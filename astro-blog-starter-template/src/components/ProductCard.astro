@@ -1,6 +1,6 @@
 ---
 import type { Product } from '../data/products';
-import { formatPrice } from '../data/products';
+import { formatPrice, customizeUrl } from '../data/products';
 
 interface Props {
 	product: Product;
@@ -20,10 +20,21 @@ const { product } = Astro.props;
 	<div class="body">
 		<h3><a href={`/products/${product.slug}`}>{product.name}</a></h3>
 		<p class="occ">{product.occasions.join(' · ')}</p>
-		<p class="price">{formatPrice(product.price)}</p>
+		<p class="price">{formatPrice(product.price, product.from)}</p>
 		<div class="actions">
-			<a class="btn btn-outline" href={`/customize?design=${product.slug}`}>Customize</a>
-			<a class="btn" href={`/checkout?design=${product.slug}`}>Buy now</a>
+			{
+				product.form ? (
+					<>
+						<a class="btn btn-outline" href={product.demo}>See demo</a>
+						<a class="btn" href={customizeUrl(product)}>Customize &amp; order</a>
+					</>
+				) : (
+					<>
+						<a class="btn btn-outline" href={customizeUrl(product)}>Customize</a>
+						<a class="btn" href={`/checkout?design=${product.slug}`}>Buy now</a>
+					</>
+				)
+			}
 		</div>
 	</div>
 </article>

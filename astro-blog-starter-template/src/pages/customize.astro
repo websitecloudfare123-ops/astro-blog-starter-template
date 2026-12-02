@@ -3,7 +3,7 @@ import Page from '../layouts/Page.astro';
 import { products } from '../data/products';
 import { OCCASIONS } from '../consts';
 
-const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.price, occasions: p.occasions }));
+const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.price, occasions: p.occasions, form: p.form || '' }));
 ---
 
 <Page title="Customize your invitation" description="Add your names, date and venue and see a live preview." wide>
@@ -133,6 +133,11 @@ const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.pric
 			var step = 1;
 			var params = new URLSearchParams(location.search);
 			var slug = params.get('design');
+			function toForm(sl) {
+				if (D.some(function (d) { return d.slug === sl && d.form === 'envelope'; })) { location.replace('/customize-envelope?design=' + sl); return true; }
+				return false;
+			}
+			if (slug && toForm(slug)) return;
 			if (slug && D.some(function (d) { return d.slug === slug; })) $('design').value = slug;
 
 			// restore earlier answers if the person comes back
@@ -190,6 +195,7 @@ const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.pric
 					sessionStorage.setItem('mi_order', JSON.stringify({ design: $('design').value, f: f }));
 				} catch (e) {}
 			}
+			$('design').addEventListener('change', function () { toForm($('design').value); });
 			fields.concat(['design']).forEach(function (f) {
 				$(f).addEventListener('input', render);
 				$(f).addEventListener('change', render);

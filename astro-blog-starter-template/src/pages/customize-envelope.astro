@@ -1,0 +1,80 @@
+---
+import Page from '../layouts/Page.astro';
+import { products } from '../data/products';
+import { haya } from '../data/templates/haya';
+import { formCopy } from '../data/form-copy';
+import { pricing } from '../data/pricing';
+import { brand } from '../data/brand';
+
+const data = {
+	events: haya.events.map((e) => ({ id: e.id, label: e.label, title: e.title })),
+	copy: formCopy,
+	pricing,
+	brand: brand.name,
+	sampleGuest: 'Shaheer Aslam & Family',
+	maxHosts: haya.maxHosts,
+	products: products.filter((p) => p.form === 'envelope').map((p) => ({ slug: p.slug, name: p.name, image: p.image })),
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<Page title={formCopy.pageTitle} description={formCopy.intro} wide>
+	<section class="hero">
+		<h1>{formCopy.pageTitle}</h1>
+		<p>{formCopy.intro}</p>
+	</section>
+	<div id="ef-root" class="ef"></div>
+
+	<script type="application/json" id="ef-data" set:html={json}></script>
+	<script is:inline src="/order-form.js?v=1"></script>
+</Page>
+
+<style is:global>
+	.ef { max-width: 760px; margin: 0 auto; }
+	.ef-step { margin-bottom: 0.8em; border: 1px solid rgb(var(--gray-light)); border-radius: 14px; background: #fff; overflow: hidden; }
+	.ef-step.open { box-shadow: var(--box-shadow); }
+	.ef-head { display: flex; align-items: center; gap: 0.8em; width: 100%; padding: 0.8em 1em; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+	.ef-num { flex: 0 0 auto; width: 2em; height: 2em; border-radius: 50%; background: rgb(var(--gray-light)); color: rgb(var(--gray-dark)); text-align: center; line-height: 2em; font-size: 0.8em; font-weight: 700; }
+	.ef-step.open .ef-num, .ef-step.done .ef-num { background: var(--accent); color: #fff; }
+	.ef-ht b { display: block; font-size: 1em; line-height: 1.3; }
+	.ef-ht small { display: block; color: rgb(var(--gray)); font-size: 0.72em; line-height: 1.35; }
+	.ef-body { padding: 0.2em 1em 1.1em; }
+	.ef-err { margin: 0.2em 0 0.7em; color: #b00020; font-size: 0.8em; }
+	.ef-lbl { display: block; margin: 0 0 0.2em; font-size: 0.8em; font-weight: 700; }
+	.ef-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; }
+	.ef-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6em; }
+	.ef .field { margin-bottom: 0.8em; }
+	.ef input[type='text'], .ef select { width: 100%; box-sizing: border-box; padding: 0.45em 0.6em; border: 1px solid rgb(var(--gray-light)); border-radius: 8px; background: #fff; color: rgb(var(--gray-dark)); font-family: inherit; font-size: 16px; }
+	.ef input:focus, .ef select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+	.ef-chk { display: flex; gap: 0.5em; align-items: flex-start; font-size: 0.85em; cursor: pointer; }
+	.ef-chk input { margin-top: 0.35em; }
+	.ef-hint { margin: 0.2em 0 0.8em; color: rgb(var(--gray)); font-size: 0.75em; }
+	.ef-evblock { margin: 0.8em 0; padding: 0.8em; border: 1px solid rgb(var(--gray-light)); border-radius: 12px; background: rgba(var(--gray-light), 0.25); }
+	.ef-evblock h4 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 0.5em; font-size: 1em; }
+	.ef-wd { padding: 0 0.6em; border-radius: 999px; background: #fff; color: rgb(var(--gray)); font-size: 0.7em; font-weight: 400; }
+	.ef-link { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-size: 0.78em; text-decoration: underline; cursor: pointer; }
+	.ef-addrow { display: flex; gap: 0.5em; margin: 0.5em 0; }
+	.ef-addrow input { flex: 1; }
+	.ef-opt { display: block; width: 100%; margin: 0 0 0.7em; padding: 0.8em 1em; border: 2px solid rgb(var(--gray-light)); border-radius: 12px; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+	.ef-opt.on { border-color: var(--accent); background: rgba(35, 55, 255, 0.04); }
+	.ef-opt .top { display: flex; justify-content: space-between; gap: 1em; font-weight: 700; }
+	.ef-opt .p { white-space: nowrap; font-variant-numeric: tabular-nums; }
+	.ef-opt ul { margin: 0.5em 0 0; padding-left: 1.2em; font-size: 0.8em; color: rgb(var(--gray-dark)); }
+	.ef-combo { display: flex; gap: 0.5em; align-items: center; padding: 0.25em 0; font-size: 0.85em; cursor: pointer; }
+	.ef-gsize { margin: 0.8em 0 0.2em; font-size: 0.75em; font-weight: 700; color: rgb(var(--gray)); text-transform: uppercase; letter-spacing: 0.05em; }
+	.ef-glist { max-height: 300px; overflow: auto; padding-right: 4px; }
+	.ef-price { display: grid; grid-template-columns: 1fr auto; gap: 0.3em 1em; margin: 0.5em 0 1em; padding: 0.8em 1em; border-radius: 12px; background: rgba(var(--gray-light), 0.35); font-size: 0.9em; }
+	.ef-price span:nth-child(even) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+	.ef-price .strong { font-weight: 700; border-top: 1px solid rgb(var(--gray-light)); padding-top: 0.3em; }
+	.ef-frame { width: 100%; height: 440px; border: 1px solid rgb(var(--gray-light)); border-radius: 12px; background: rgba(var(--gray-light), 0.25); }
+	.ef-modal { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 1em; background: rgba(var(--black), 0.6); }
+	.ef-modal-in { position: relative; width: min(480px, 100%); max-height: 90vh; overflow: auto; padding: 1.2em; border-radius: 14px; background: #fff; }
+	.ef-modal-in h3 { margin: 0 0 0.5em; font-size: 1.2em; }
+	.ef-modal-in ul { padding-left: 1.2em; font-size: 0.9em; }
+	.ef-full { position: fixed; inset: 0; z-index: 400; background: #000; }
+	.ef-full iframe { width: 100%; height: 100%; border: 0; }
+	.ef-full .btn { position: absolute; top: 12px; right: 12px; z-index: 2; }
+	.ef-done { margin-top: 1em; padding: 1em; border: 2px solid var(--accent); border-radius: 12px; }
+	.ef-actions { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 0.8em; }
+	@media (max-width: 560px) { .ef-row { grid-template-columns: 1fr; } }
+</style>

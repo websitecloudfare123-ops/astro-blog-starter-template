@@ -2,6 +2,7 @@
 // Edit a text, commit, and the invitation updates. Keep the length similar so the layout stays tidy.
 export const copy = {
 	pageTitle: "Your invitation",
+	watermark: "PREVIEW",
 	welcome: "A celebration is waiting for you",
 	hintClosed: "Touch the envelope to begin",
 	hintOpen: "Touch a card to read it",

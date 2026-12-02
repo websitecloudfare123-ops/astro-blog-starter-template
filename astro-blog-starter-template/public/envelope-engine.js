@@ -8,6 +8,10 @@
 	var D = JSON.parse(cfgEl.textContent);
 	var C = D.cfg, T = D.tpl, INV = D.invitation, X = D.copy, B = D.brand;
 	var A = C.anim, L = C.layout, E = C.envelope;
+	// Preview mode (used by the order form): ?preview=1 takes the customer's details from sessionStorage and adds a watermark.
+	// ?cards=1 shows only a swipeable row of cards (optionally ?type=guest or ?type=event,hosts).
+	var QS = new URLSearchParams(location.search), PREVIEW = QS.get('preview') === '1', ONLY = QS.get('cards') === '1', TYPES = (QS.get('type') || '').split(',').filter(Boolean);
+	if (PREVIEW) { try { var po = JSON.parse(sessionStorage.getItem('mi_preview') || 'null'); if (po && po.couple) INV = po; } catch (e) {} }
 	var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	var SP = reduce ? 4 : 1;
 
@@ -199,6 +203,10 @@
 		if (spec.type === 'event') drawEvent(ctx, W, H, spec.ev);
 		else if (spec.type === 'guest') drawGuest(ctx, W, H, INV.guest);
 		else drawHosts(ctx, W, H);
+		if (PREVIEW) {
+			ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.55); ctx.globalAlpha = 0.17; ctx.fillStyle = '#4a2a10';
+			ctx.font = '700 ' + (W * 0.2) + 'px "Unna", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(X.watermark || 'PREVIEW', 0, 0); ctx.restore();
+		}
 		return cv;
 	}
 	function cardList() {
@@ -222,6 +230,19 @@
 				c.el.replaceChild(cv, c.canvas); c.canvas = cv;
 			});
 		});
+	}
+
+	/* ---------- cards-only mode (gallery inside the order form) ---------- */
+	if (ONLY) {
+		document.documentElement.style.background = document.body.style.background = 'transparent';
+		var gal = mk('div', 'ev-gal', root);
+		Promise.all([loadFirst(T.eventLayout.bg), loadFirst(T.guestLayout.bg), loadFirst(T.hostsLayout.bg), fontsReady()]).then(function (r) {
+			imgs.event = r[0]; imgs.guest = r[1]; imgs.hosts = r[2];
+			cardList().filter(function (c) { return !TYPES.length || TYPES.indexOf(c.type) > -1; }).forEach(function (spec) {
+				var cv = drawCard(spec, 0.6); cv.className = 'ev-galcard'; gal.appendChild(cv);
+			});
+		});
+		return;
 	}
 
 	/* ---------- build the page ---------- */
@@ -266,11 +287,12 @@
 	function seatLines() {
 		var rows = INV.seatRows || [];
 		if (!rows.length) return [];
+		function lab(id) { var e = (INV.events || []).filter(function (x) { return x.id === id; })[0]; return evLabel(id, e); }
 		var numbered = rows.filter(function (r) { return r.n > 0; }).sort(function (a, b) { return a.n - b.n; });
 		var full = rows.filter(function (r) { return !r.n; });
-		var lines = numbered.map(function (r) { return evLabel(r.id) + ': ' + (r.n === 1 ? X.seatOne : X.seatMany).replace('{n}', r.n); });
+		var lines = numbered.map(function (r) { return lab(r.id) + ': ' + (r.n === 1 ? X.seatOne : X.seatMany).replace('{n}', r.n); });
 		if (full.length) {
-			var names = full.map(function (r) { return evLabel(r.id); });
+			var names = full.map(function (r) { return lab(r.id); });
 			var all = full.length === rows.length && full.length > 1;
 			var j = names.length > 1 ? names.slice(0, -1).join(', ') + X.lastJoiner + names[names.length - 1] : names[0];
 			lines.push((all ? X.allEvents : j) + ': ' + X.wholeFamily);

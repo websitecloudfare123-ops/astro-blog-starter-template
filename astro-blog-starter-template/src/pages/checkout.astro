@@ -3,7 +3,7 @@ import Page from '../layouts/Page.astro';
 import { products } from '../data/products';
 import { REFERRAL_CODES } from '../consts';
 
-const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.price, category: p.category }));
+const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.price, category: p.category, form: p.form || '' }));
 ---
 
 <Page title="Checkout" description="Review your order and send it to us on WhatsApp." wide>
@@ -71,6 +71,7 @@ const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.pric
 			var code = '';
 			var params = new URLSearchParams(location.search);
 			var slug = params.get('design');
+			if (slug && D.some(function (d) { return d.slug === slug && d.form === 'envelope'; })) { location.replace('/customize-envelope?design=' + slug); return; }
 			if (slug && D.some(function (d) { return d.slug === slug; })) $('design').value = slug;
 
 			var order = null;
@@ -141,7 +142,11 @@ const designs = products.map((p) => ({ slug: p.slug, name: p.name, price: p.pric
 				render();
 			}
 
-			$('design').addEventListener('change', render);
+			$('design').addEventListener('change', function () {
+				var sel = current();
+				if (sel && sel.form === 'envelope') { location.replace('/customize-envelope?design=' + sel.slug); return; }
+				render();
+			});
 			$('apply').addEventListener('click', function () {
 				applyCode(false);
 			});

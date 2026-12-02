@@ -1,7 +1,7 @@
 ---
 import Page from '../../layouts/Page.astro';
 import ProductCard from '../../components/ProductCard.astro';
-import { products, formatPrice } from '../../data/products';
+import { products, formatPrice, customizeUrl } from '../../data/products';
 import type { Product } from '../../data/products';
 import { CATEGORIES, waLink } from '../../consts';
 
@@ -24,7 +24,7 @@ const related = products.filter((p) => p.category === product.category && p.slug
 		<div>
 			<h1>{product.name}</h1>
 			<p class="muted">{cat.label}</p>
-			<p class="price">{formatPrice(product.price)}</p>
+			<p class="price">{formatPrice(product.price, product.from)}</p>
 			<p>{product.description}</p>
 			<h3>What you get</h3>
 			<ul>
@@ -35,8 +35,17 @@ const related = products.filter((p) => p.category === product.category && p.slug
 				{product.occasions.map((o) => <a class="chip" href={`${cat.href}?occasion=${encodeURIComponent(o)}`}>{o}</a>)}
 			</div>
 			<div class="actions">
-				<a class="btn btn-outline" href={`/customize?design=${product.slug}`}>Customize</a>
-				<a class="btn" href={`/checkout?design=${product.slug}`}>Buy now</a>
+				{product.demo && <a class="btn btn-outline" href={product.demo}>See live demo</a>}
+				{
+					product.form ? (
+						<a class="btn" href={customizeUrl(product)}>Customize &amp; order</a>
+					) : (
+						<>
+							<a class="btn btn-outline" href={customizeUrl(product)}>Customize</a>
+							<a class="btn" href={`/checkout?design=${product.slug}`}>Buy now</a>
+						</>
+					)
+				}
 				<a class="btn btn-outline" href={waLink(`Hi, I have a question about the design "${product.name}".`)} target="_blank" rel="noopener">Ask on WhatsApp</a>
 			</div>
 		</div>
